@@ -119,6 +119,20 @@ h2 { font-size:clamp(2rem, 3.5vw, 2.8rem); margin-bottom:1.5rem; }
 .section-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .section-img-wrap:hover img { transform: scale(1.03); }
 
+/* Horizontal photo gallery (Moments that shape our year) */
+.gallery { position: relative; margin-bottom: 3.5rem; }
+.g-track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: .5rem .25rem 1rem; scrollbar-width: thin; scrollbar-color: var(--secondary) transparent; }
+.g-track::-webkit-scrollbar { height: 8px; }
+.g-track::-webkit-scrollbar-track { background: transparent; }
+.g-track::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 8px; }
+.g-item { flex: 0 0 min(78%, 520px); aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; scroll-snap-align: center; background: var(--ph); box-shadow: var(--shadow-md); position: relative; }
+.g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.g-item:hover img { transform: scale(1.04); }
+.g-btn { position: absolute; top: calc(50% - 1rem); transform: translateY(-50%); z-index: 5; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--primary); font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); transition: all .2s; }
+.g-btn:hover { background: var(--primary); color: var(--on-primary); }
+.g-prev { left: .5rem; }
+.g-next { right: .5rem; }
+
 .pillars { display:grid; grid-template-columns:repeat(3,1fr); gap: 1rem; border-top:1px solid var(--line); margin-top:2rem; padding-top: 2rem; }
 .pillars div { padding:1.5rem; background: var(--card); border-radius: 8px; border: 1px solid var(--line); font-family:var(--serif); font-weight:700; color:var(--primary); text-align: center; font-size: 1.1rem; box-shadow: var(--shadow-sm); transition: transform 0.3s ease; }
 .pillars div:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--secondary); }
@@ -268,6 +282,8 @@ footer .copy { margin-top:2rem; padding-top:1.5rem; border-top:1px solid rgba(25
   .doc-btn { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
   .doc-badge { top: 1rem; left: 1rem; }
   .doc-cap { left: 1.1rem; right: 1.1rem; bottom: 1rem; }
+  .g-item { flex-basis: 86%; }
+  .g-btn { display: none; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none!important; } .reveal { opacity:1; transform:none; } html { scroll-behavior:auto; } .doc-btn::before { animation:none; } }
 </style>
@@ -418,9 +434,20 @@ footer .copy { margin-top:2rem; padding-top:1.5rem; border-top:1px solid rgba(25
       <div class="label" data-am="ዓመታዊ ዝግጅቶች" style="justify-content: center;">Yearly Events</div>
       <h2 data-am="ዓመታችንን የሚቀርጹ ጊዜያት">Moments that shape our year</h2>
     </div>
-    <div class="section-img-wrap reveal" style="aspect-ratio: 21/9; margin-bottom: 3.5rem; width: 100%; max-height: 450px;">
-      <img src="assets/events.jpg" alt="Annual Conference" onerror="this.onerror=null; this.src='https://placehold.co/1200x500/e2e8f0/475569?text=Events+Photo';">
+
+    <!-- Horizontal scrollable gallery. To add more photos: save them as events6.jpg, events7.jpg... in /assets and copy one <div class="g-item"> block below -->
+    <div class="gallery reveal" id="gallery">
+      <button class="g-btn g-prev" type="button" aria-label="Previous photo">&#8249;</button>
+      <div class="g-track" id="gTrack">
+        <div class="g-item"><img src="assets/events1.jpg" alt="Fellowship event photo 1" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events1.jpg';"></div>
+        <div class="g-item"><img src="assets/events2.jpg" alt="Fellowship event photo 2" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events2.jpg';"></div>
+        <div class="g-item"><img src="assets/events3.jpg" alt="Fellowship event photo 3" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events3.jpg';"></div>
+        <div class="g-item"><img src="assets/events4.jpg" alt="Fellowship event photo 4" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events4.jpg';"></div>
+        <div class="g-item"><img src="assets/events5.jpg" alt="Fellowship event photo 5" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events5.jpg';"></div>
+      </div>
+      <button class="g-btn g-next" type="button" aria-label="Next photo">&#8250;</button>
     </div>
+
     <div class="events reveal" style="max-width: 900px; margin: 0 auto;">
       <div class="event"><span class="n">I</span><div><h3 data-am="የዘርፎች ሳምንት (Teams Week)">Teams Week</h3><p data-am="ሁለት ቀናት የጨዋታ፣ የአምልኮና የአንድነት ጊዜ።">Two days of games, worship, and fellowship for members.</p></div></div>
       <div class="event"><span class="n">II</span><div><h3 data-am="የአዲስ ተማሪዎች አቀባበል">Fresh Welcome</h3><p data-am="አዲስ ክርስቲያን ተማሪዎችን የምንቀበልበትና ወደ ኅብረቱ የምንቀላቅልበት ቀን።">The day we welcome new Christian students and bring them into the fellowship family.</p></div></div>
@@ -492,7 +519,7 @@ footer .copy { margin-top:2rem; padding-top:1.5rem; border-top:1px solid rgba(25
     </div>
     <div class="leaders reveal">
       <div class="leader">
-        <h3 data-am="ንጋቱ ወንዱ">Nigatu Wendu</h3>
+        <h3 data-am="ናሆም ተስፋዬ">Nahom Tesfaye</h3>
         <p data-am="ሰብሳቢ">Chairperson</p>
       </div>
       <div class="leader">
@@ -502,16 +529,16 @@ footer .copy { margin-top:2rem; padding-top:1.5rem; border-top:1px solid rgba(25
         <h3 data-am="አብነት ደስታ">Abinet Desta</h3>
       </div>
       <div class="leader">
-        <h3 data-am="ናሆም ተስፋዬ">Nahom Tesfaye</h3>
-      </div>
-      <div class="leader">
         <h3 data-am="ሀና ገዛኸኝ">Hana Gezahagn</h3>
       </div>
       <div class="leader">
-        <h3 data-am="ዱርሳ ዱካለ">Dursa Dukale</h3>
+        <h3 data-am="አማኑኤል ደረጀ">Emanuel Dereje</h3>
       </div>
       <div class="leader">
-        <h3 data-am="አማኑኤል ደረጀ">Emanuel Dereje</h3>
+        <h3 data-am="ሃብታሙ ኦብሱ">Habtamu Obsu</h3>
+      </div>
+      <div class="leader">
+        <h3 data-am="ረድኤት በዛብህ">Rediet Bezabeh</h3>
       </div>
     </div>
   </div>
@@ -705,6 +732,14 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 const secs=[...document.querySelectorAll('section[id]')],navA=[...links.querySelectorAll('a')];
 addEventListener('scroll',()=>{let c='';secs.forEach(s=>{if(scrollY>=s.offsetTop-160)c=s.id});navA.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+c))},{passive:true});
 document.getElementById('yr').textContent=new Date().getFullYear();
+
+// Gallery arrows (scroll one photo at a time)
+(function(){
+  const track=document.getElementById('gTrack');
+  const step=()=>{const it=track.querySelector('.g-item');return it?it.getBoundingClientRect().width+16:300};
+  document.querySelector('.g-prev').onclick=()=>track.scrollBy({left:-step(),behavior:'smooth'});
+  document.querySelector('.g-next').onclick=()=>track.scrollBy({left:step(),behavior:'smooth'});
+})();
 
 // Documentary: load the YouTube player only after the poster is tapped (saves data)
 document.getElementById('docPlay').addEventListener('click',()=>{
