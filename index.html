@@ -119,19 +119,22 @@ h2 { font-size:clamp(2rem, 3.5vw, 2.8rem); margin-bottom:1.5rem; }
 .section-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .section-img-wrap:hover img { transform: scale(1.03); }
 
-/* Horizontal photo gallery (Moments that shape our year) */
-.gallery { position: relative; margin-bottom: 3.5rem; }
-.g-track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: .5rem .25rem 1rem; scrollbar-width: thin; scrollbar-color: var(--secondary) transparent; }
-.g-track::-webkit-scrollbar { height: 8px; }
-.g-track::-webkit-scrollbar-track { background: transparent; }
-.g-track::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 8px; }
-.g-item { flex: 0 0 min(78%, 520px); aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; scroll-snap-align: center; background: var(--ph); box-shadow: var(--shadow-md); position: relative; }
-.g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-.g-item:hover img { transform: scale(1.04); }
-.g-btn { position: absolute; top: calc(50% - 1rem); transform: translateY(-50%); z-index: 5; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--primary); font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); transition: all .2s; }
-.g-btn:hover { background: var(--primary); color: var(--on-primary); }
-.g-prev { left: .5rem; }
-.g-next { right: .5rem; }
+/* Cinematic photo gallery (Moments that shape our year) */
+.gallery { position: relative; margin: 0 -6% 2.5rem; --w: min(60vw, 680px); }
+.g-track { display: flex; align-items: center; gap: 1.25rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 2.5rem calc(50% - var(--w) / 2); scrollbar-width: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y; }
+.g-track::-webkit-scrollbar { display: none; }
+.g-track.dragging { cursor: grabbing; scroll-snap-type: none; }
+.g-item { flex: 0 0 var(--w); aspect-ratio: 16/10; border-radius: 20px; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; background: var(--ph); box-shadow: var(--shadow-lg); position: relative; transform: scale(var(--s, .78)); filter: blur(var(--b, 4px)); opacity: var(--o, .55); will-change: transform, filter, opacity; }
+.g-item.active { box-shadow: 0 24px 50px -12px rgba(0,0,0,.45); }
+.g-item img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+.g-item::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); pointer-events: none; }
+.g-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--primary); font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); transition: all .2s; }
+.g-btn:hover { background: var(--primary); color: var(--on-primary); transform: translateY(-50%) scale(1.08); }
+.g-prev { left: 4%; }
+.g-next { right: 4%; }
+.g-dots { display: flex; justify-content: center; gap: .5rem; margin-top: .25rem; }
+.g-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 8px; background: var(--line); cursor: pointer; transition: width .35s cubic-bezier(0.16, 1, 0.3, 1), background .3s; }
+.g-dot.on { width: 28px; background: var(--primary); }
 
 .pillars { display:grid; grid-template-columns:repeat(3,1fr); gap: 1rem; border-top:1px solid var(--line); margin-top:2rem; padding-top: 2rem; }
 .pillars div { padding:1.5rem; background: var(--card); border-radius: 8px; border: 1px solid var(--line); font-family:var(--serif); font-weight:700; color:var(--primary); text-align: center; font-size: 1.1rem; box-shadow: var(--shadow-sm); transition: transform 0.3s ease; }
@@ -282,7 +285,7 @@ footer .copy { margin-top:2rem; padding-top:1.5rem; border-top:1px solid rgba(25
   .doc-btn { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
   .doc-badge { top: 1rem; left: 1rem; }
   .doc-cap { left: 1.1rem; right: 1.1rem; bottom: 1rem; }
-  .g-item { flex-basis: 86%; }
+  .gallery { --w: 76vw; }
   .g-btn { display: none; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none!important; } .reveal { opacity:1; transform:none; } html { scroll-behavior:auto; } .doc-btn::before { animation:none; } }
@@ -435,17 +438,19 @@ footer .copy { margin-top:2rem; padding-top:1.5rem; border-top:1px solid rgba(25
       <h2 data-am="ዓመታችንን የሚቀርጹ ጊዜያት">Moments that shape our year</h2>
     </div>
 
-    <!-- Horizontal scrollable gallery. To add more photos: save them as events6.jpg, events7.jpg... in /assets and copy one <div class="g-item"> block below -->
+    <!-- Gallery: the centered photo is the main one; side photos shrink + blur as you scroll.
+         To add more: save events6.jpg, events7.jpg... in /assets and copy one <div class="g-item"> line below. Dots are made automatically. -->
     <div class="gallery reveal" id="gallery">
       <button class="g-btn g-prev" type="button" aria-label="Previous photo">&#8249;</button>
-      <div class="g-track" id="gTrack">
-        <div class="g-item"><img src="assets/events1.jpg" alt="Fellowship event photo 1" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events1.jpg';"></div>
-        <div class="g-item"><img src="assets/events2.jpg" alt="Fellowship event photo 2" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events2.jpg';"></div>
-        <div class="g-item"><img src="assets/events3.jpg" alt="Fellowship event photo 3" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events3.jpg';"></div>
-        <div class="g-item"><img src="assets/events4.jpg" alt="Fellowship event photo 4" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events4.jpg';"></div>
-        <div class="g-item"><img src="assets/events5.jpg" alt="Fellowship event photo 5" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/800x600/e2e8f0/475569?text=events5.jpg';"></div>
+      <div class="g-track" id="gTrack" tabindex="0" aria-label="Event photos, scroll sideways">
+        <div class="g-item"><img src="assets/events1.jpg" alt="Fellowship event photo 1" loading="lazy" draggable="false" onerror="this.onerror=null; this.src='https://placehold.co/1000x625/e2e8f0/475569?text=events1.jpg';"></div>
+        <div class="g-item"><img src="assets/events2.jpg" alt="Fellowship event photo 2" loading="lazy" draggable="false" onerror="this.onerror=null; this.src='https://placehold.co/1000x625/e2e8f0/475569?text=events2.jpg';"></div>
+        <div class="g-item"><img src="assets/events3.jpg" alt="Fellowship event photo 3" loading="lazy" draggable="false" onerror="this.onerror=null; this.src='https://placehold.co/1000x625/e2e8f0/475569?text=events3.jpg';"></div>
+        <div class="g-item"><img src="assets/events4.jpg" alt="Fellowship event photo 4" loading="lazy" draggable="false" onerror="this.onerror=null; this.src='https://placehold.co/1000x625/e2e8f0/475569?text=events4.jpg';"></div>
+        <div class="g-item"><img src="assets/events5.jpg" alt="Fellowship event photo 5" loading="lazy" draggable="false" onerror="this.onerror=null; this.src='https://placehold.co/1000x625/e2e8f0/475569?text=events5.jpg';"></div>
       </div>
       <button class="g-btn g-next" type="button" aria-label="Next photo">&#8250;</button>
+      <div class="g-dots" id="gDots"></div>
     </div>
 
     <div class="events reveal" style="max-width: 900px; margin: 0 auto;">
@@ -733,12 +738,75 @@ const secs=[...document.querySelectorAll('section[id]')],navA=[...links.querySel
 addEventListener('scroll',()=>{let c='';secs.forEach(s=>{if(scrollY>=s.offsetTop-160)c=s.id});navA.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+c))},{passive:true});
 document.getElementById('yr').textContent=new Date().getFullYear();
 
-// Gallery arrows (scroll one photo at a time)
+// Gallery: scroll-driven scale/blur, snap, drag, arrows, dots, keyboard
 (function(){
-  const track=document.getElementById('gTrack');
-  const step=()=>{const it=track.querySelector('.g-item');return it?it.getBoundingClientRect().width+16:300};
-  document.querySelector('.g-prev').onclick=()=>track.scrollBy({left:-step(),behavior:'smooth'});
-  document.querySelector('.g-next').onclick=()=>track.scrollBy({left:step(),behavior:'smooth'});
+  const track=document.getElementById('gTrack'),dotsBox=document.getElementById('gDots');
+  const items=[...track.querySelectorAll('.g-item')];
+  const dots=items.map((_,i)=>{const d=document.createElement('button');d.type='button';d.className='g-dot';d.setAttribute('aria-label','Photo '+(i+1));d.onclick=()=>goTo(i);dotsBox.appendChild(d);return d});
+  const centerOf=el=>el.offsetLeft+el.offsetWidth/2;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let ticking=false,active=-1;
+
+  function update(){
+    ticking=false;
+    const mid=track.scrollLeft+track.clientWidth/2;
+    const span=items[0].offsetWidth+20;
+    let best=0,bestD=1e9;
+    items.forEach((it,i)=>{
+      const dist=Math.abs(centerOf(it)-mid);
+      const t=Math.min(1,dist/span);
+      const e=t*(2-t); // ease-out curve
+      it.style.setProperty('--s',(1-.24*e).toFixed(3));
+      it.style.setProperty('--b',(5*e).toFixed(2)+'px');
+      it.style.setProperty('--o',(1-.5*e).toFixed(3));
+      if(dist<bestD){bestD=dist;best=i}
+    });
+    if(best!==active){
+      active=best;
+      items.forEach((it,i)=>it.classList.toggle('active',i===best));
+      dots.forEach((d,i)=>d.classList.toggle('on',i===best));
+    }
+  }
+  const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}};
+  track.addEventListener('scroll',req,{passive:true});
+  addEventListener('resize',()=>{req()});
+
+  function goTo(i,instant){
+    i=Math.max(0,Math.min(items.length-1,i));
+    track.scrollTo({left:centerOf(items[i])-track.clientWidth/2,behavior:(instant||reduce)?'auto':'smooth'});
+  }
+  const nearest=()=>{const mid=track.scrollLeft+track.clientWidth/2;let b=0,bd=1e9;items.forEach((it,i)=>{const d=Math.abs(centerOf(it)-mid);if(d<bd){bd=d;b=i}});return b};
+  document.querySelector('.g-prev').onclick=()=>goTo(nearest()-1);
+  document.querySelector('.g-next').onclick=()=>goTo(nearest()+1);
+
+  track.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();goTo(nearest()+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();goTo(nearest()-1)}
+  });
+
+  // mouse drag (touch already scrolls natively)
+  let down=false,sx=0,sl=0,moved=false;
+  track.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    down=true;moved=false;sx=e.clientX;sl=track.scrollLeft;
+  });
+  addEventListener('pointermove',e=>{
+    if(!down)return;
+    const dx=e.clientX-sx;
+    if(!moved&&Math.abs(dx)>5){moved=true;track.classList.add('dragging')}
+    if(moved)track.scrollLeft=sl-dx;
+  });
+  addEventListener('pointerup',()=>{
+    if(!down)return;down=false;
+    if(moved){track.classList.remove('dragging');goTo(nearest());setTimeout(()=>moved=false,0)}
+  });
+  // click a side photo to bring it to the center
+  items.forEach((it,i)=>it.addEventListener('click',()=>{if(!moved&&i!==active)goTo(i)}));
+
+  // start on the middle photo so there are photos on both sides
+  const start=Math.floor((items.length-1)/2);
+  goTo(start,true);update();
+  addEventListener('load',()=>{goTo(start,true);update()});
 })();
 
 // Documentary: load the YouTube player only after the poster is tapped (saves data)
